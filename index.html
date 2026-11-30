@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Maker & Reader</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>QR Code Studio</h1>
+      <p>Generate custom QR codes or decode them from an image or camera.</p>
+    </header>
+
+    <!-- Mode Switcher -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="create">Create QR Code</button>
+      <button class="tab" data-tab="read">Read QR Code</button>
+    </nav>
+
+    <!-- CREATE PANEL -->
+    <section id="create-panel" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <label for="content-type">Content Type</label>
+          <select id="content-type">
+            <option value="text">URL / Plain Text</option>
+            <option value="wifi">Wi-Fi Network</option>
+            <option value="email">Email</option>
+          </select>
+
+          <!-- Dynamic Input Fields -->
+          <div id="input-text" class="input-group">
+            <label for="qr-text">URL or Text</label>
+            <textarea id="qr-text" rows="3" placeholder="https://example.com">https://example.com</textarea>
+          </div>
+
+          <div id="input-wifi" class="input-group hidden">
+            <label for="wifi-ssid">Network Name (SSID)</label>
+            <input type="text" id="wifi-ssid" placeholder="MyHomeWiFi" />
+            <label for="wifi-pass">Password</label>
+            <input type="password" id="wifi-pass" placeholder="Enter password" />
+            <label for="wifi-enc">Encryption</label>
+            <select id="wifi-enc">
+              <option value="WPA">WPA / WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">None (Open)</option>
+            </select>
+          </div>
+
+          <div id="input-email" class="input-group hidden">
+            <label for="email-to">Recipient Email</label>
+            <input type="email" id="email-to" placeholder="hello@example.com" />
+            <label for="email-subject">Subject</label>
+            <input type="text" id="email-subject" placeholder="Quick hello" />
+            <label for="email-body">Message</label>
+            <textarea id="email-body" rows="2" placeholder="Write your message..."></textarea>
+          </div>
+
+          <!-- Customization Options -->
+          <div class="options-row">
+            <div>
+              <label for="fg-color">Foreground</label>
+              <input type="color" id="fg-color" value="#111827" />
+            </div>
+            <div>
+              <label for="bg-color">Background</label>
+              <input type="color" id="bg-color" value="#ffffff" />
+            </div>
+            <div>
+              <label for="ec-level">Error Correction</label>
+              <select id="ec-level">
+                <option value="L">L (7%)</option>
+                <option value="M" selected>M (15%)</option>
+                <option value="Q">Q (25%)</option>
+                <option value="H">H (30%)</option>
+              </select>
+            </div>
+            <div>
+              <label for="qr-size">Size</label>
+              <select id="qr-size">
+                <option value="256">256 × 256</option>
+                <option value="512" selected>512 × 512</option>
+                <option value="1024">1024 × 1024</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="card preview-card">
+          <div class="canvas-wrap">
+            <canvas id="qr-canvas"></canvas>
+          </div>
+          <p id="payload-preview" class="payload-text"></p>
+          <div class="btn-row">
+            <button id="download-btn" class="btn primary">Download PNG</button>
+            <button id="copy-payload-btn" class="btn secondary">Copy Payload</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- READ PANEL -->
+    <section id="read-panel" class="panel">
+      <div class="grid">
+        <!-- Upload Image -->
+        <div class="card">
+          <h2>Upload QR Image</h2>
+          <label class="dropzone" for="file-input" id="dropzone">
+            <input type="file" id="file-input" accept="image/*" hidden />
+            <span>Click to browse or drag & drop an image</span>
+          </label>
+          <canvas id="upload-canvas" class="hidden preview-img"></canvas>
+        </div>
+
+        <!-- Live Camera -->
+        <div class="card">
+          <h2>Live Camera Scanner</h2>
+          <div id="camera-reader" class="camera-box"></div>
+          <div class="btn-row">
+            <button id="start-cam-btn" class="btn primary">Start Camera</button>
+            <button id="stop-cam-btn" class="btn secondary" disabled>Stop Camera</button>
+          </div>
+          <p id="camera-status" class="status-text"></p>
+        </div>
+      </div>
+
+      <!-- Decoded Result -->
+      <div id="result-card" class="card result-card hidden">
+        <div class="result-header">
+          <span id="result-type" class="badge">TEXT</span>
+          <div class="btn-row">
+            <button id="copy-result-btn" class="btn secondary">Copy</button>
+            <a id="open-link-btn" class="btn primary hidden" target="_blank" rel="noopener noreferrer">Open Link</a>
+          </div>
+        </div>
+        <pre id="result-output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
